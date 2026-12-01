@@ -112,8 +112,8 @@ function makeResponsive() {
         svgArea.remove();
     }
     //SVG params.
-    var svgHeight = window.innerHeight / 2.2;
-    var svgWidth = window.innerWidth / 2.7;
+    var svgHeight = Math.max(380, window.innerHeight / 2.2);
+    var svgWidth = document.getElementById("scatter").clientWidth;
     // Margins.
     var margin = {
         top: 50,
@@ -143,7 +143,7 @@ function makeResponsive() {
             data.age = +data.age;
             data.smokes = +data.smokes;
             data.income = +data.income;
-            data.obesity = data.obesity;
+            data.obesity = +data.obesity;
         });
         // Create x/y linear scales.
         var xLinearScale = xScale(demoData, XAxis, chartWidth);
@@ -185,19 +185,22 @@ function makeResponsive() {
             .attr("x", 0)
             .attr("y", 20)
             .attr("value", "poverty") // value to grab for event listener
-            .classed("active", true)
+            .classed("active", XAxis === "poverty")
+            .classed("inactive", XAxis !== "poverty")
             .text("In Poverty (%)");
         var ageLabel = xLabelsGroup.append("text")
             .attr("x", 0)
             .attr("y", 40)
             .attr("value", "age")
-            .classed("inactive", true)
+            .classed("active", XAxis === "age")
+            .classed("inactive", XAxis !== "age")
             .text("Age (Median)");
         var incomeLabel = xLabelsGroup.append("text")
             .attr("x", 0)
             .attr("y", 60)
             .attr("value", "income") 
-            .classed("inactive", true)
+            .classed("active", XAxis === "income")
+            .classed("inactive", XAxis !== "income")
             .text("Household Income (Median)");
         // Add y labels group and labels.
         var yLabelsGroup = chartGroup.append("g")
@@ -207,21 +210,24 @@ function makeResponsive() {
             .attr("y", 40 - margin.left)
             .attr("dy", "1em")
             .attr("value", "healthcare")
-            .classed("active", true)
+            .classed("active", YAxis === "healthcare")
+            .classed("inactive", YAxis !== "healthcare")
             .text("Lacks Healthcare (%)");
         var smokesLabel = yLabelsGroup.append("text")
             .attr("x", 0 - (chartHeight / 2))
             .attr("y", 20 - margin.left)
             .attr("dy", "1em")
             .attr("value", "smokes")
-            .classed("inactive", true)
+            .classed("active", YAxis === "smokes")
+            .classed("inactive", YAxis !== "smokes")
             .text("Smokes (%)");
         var obeseLabel = yLabelsGroup.append("text")
             .attr("x", 0 - (chartHeight / 2))
             .attr("y", 0 - margin.left)
             .attr("dy", "1em")
             .attr("value", "obesity")
-            .classed("inactive", true)
+            .classed("active", YAxis === "obesity")
+            .classed("inactive", YAxis !== "obesity")
             .text("Obese (%)");
         // X labels event listener.
         xLabelsGroup.selectAll("text")
@@ -231,7 +237,7 @@ function makeResponsive() {
                 // Update xLinearScale.
                 xLinearScale = xScale(demoData, XAxis, chartWidth);
                 // Render xAxis.
-                xAxis = renderXAxes(xLinearScale, xAxis);
+                xAxis = displayXAxes(xLinearScale, xAxis);
                 // Switch active/inactive labels.
                 if (XAxis === "poverty") {
                     povertyLabel
@@ -279,7 +285,7 @@ function makeResponsive() {
                 // Update yLinearScale.
                 yLinearScale = yScale(demoData, YAxis, chartHeight);
                 // Update yAxis.
-                yAxis = renderYAxes(yLinearScale, yAxis);
+                yAxis = displayYAxes(yLinearScale, yAxis);
                 // Changes classes to change bold text.
                 if (YAxis === "healthcare") {
                     healthcareLabel
@@ -291,7 +297,7 @@ function makeResponsive() {
                     obeseLabel
                         .classed("active", false)
                         .classed("inactive", true);
-                } else if (chosenYAxis === "smokes") {
+                } else if (YAxis === "smokes") {
                     healthcareLabel
                         .classed("active", false)
                         .classed("inactive", true);
